@@ -1,5 +1,5 @@
 #Requires AutoHotkey v2.0
-;@SetVersion 0.2.0
+;@SetVersion 0.3.0
 
 /**
  * Type checks at runtime: AssertType(value?, types, name?) throws a TypeError if value has none of
@@ -14,7 +14,8 @@
  * 			Float. Derived classes count as well.
  * 	Boolean		the Integer 0 or 1 (true and false are 1 and 0 in AutoHotkey); this file
  * 			defines the class Boolean for it, see there
- * 	Callable	a Func or an object with a Call method (also a class object)
+ * 	Callable	a Func or an object with a Call method (also a class object); this file
+ * 			defines the class Callable for it, see there
  * 	unset		value is missing; only with this type may value be unset
  *
  * 0 as NULL pointer: the number 0 (an Integer, not "0" or 0.0) passes every class that does not
@@ -77,6 +78,26 @@ AssertType(value?, types := "", name := "") {
  * Boolean by the value itself.
  */
 class Boolean extends Integer {
+}
+
+/**
+ * The type Callable for AssertType and for doc comments ({Callable}): a Func or any object with a
+ * Call method, also a class object.
+ *
+ * AutoHotkey has no common class for everything that can be called. The class makes the name known,
+ * so that {Callable} in a doc comment names a class (with the method Call in an IDE); there are no
+ * instances, "x is Callable" is always false. That is why AssertType checks Callable with
+ * HasMethod.
+ */
+class Callable {
+    /**
+     * Calls the value; written as cb(args*) or cb.Call(args*).
+     *
+     * @param {Any} args  the arguments
+     * @returns {Any} the result of the call
+     */
+    Call(args*) {
+    }
 }
 
 ; --------------------------------------------------------------------------------------------------

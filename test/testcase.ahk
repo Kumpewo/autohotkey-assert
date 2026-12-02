@@ -226,6 +226,13 @@ T.Check("Boolean is a class", Type(Boolean), "Class")
 T.Check("Boolean extends Integer", HasBase(Boolean, Integer), true)
 T.Check("Variable declared with Boolean", Assert.IsType(false, "Boolean|String"), true)
 
+T.Group("Class Callable")
+T.Check("Callable is a class", Type(Callable), "Class")
+T.Check("A function is no instance of Callable", StrLen is Callable, false)
+T.Check("Callable checked by HasMethod", Assert.IsType(StrLen, "Callable"), true)
+T.Check("Callable with other case", Assert.IsType(WithCall(), "callable|String"), true)
+T.Check("No Callable without Call", Assert.IsType(Map(), "Callable"), false)
+
 T.Group("Compiled script")
 T.Check("Default: skip when compiled", Assert.SkipWhenCompiled, true)
 T.Check("Not compiled while testing", Assert.Compiled, false)

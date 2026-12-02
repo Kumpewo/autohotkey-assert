@@ -70,6 +70,9 @@ if !Assert.IsType(config, "Map")
 **Boolean:** the library defines `class Boolean extends Integer`, so that `{Boolean}` in a doc comment names a class.
 There are no instances of it; `AssertType` checks `Boolean` by the value.
 
+**Callable:** likewise the library defines `class Callable` with the method `Call`, so that `{Callable}` in a doc
+comment names a class. There are no instances of it either; `AssertType` checks `Callable` with `HasMethod`.
+
 **Limits:** class names are resolved globally, like a name in the main part of the script. Classes in AutoHotkey v2.1
 modules and local classes are not found.
 
