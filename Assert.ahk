@@ -1,5 +1,5 @@
 #Requires AutoHotkey v2.0
-;@SetVersion 0.1.2
+;@SetVersion 0.2.0
 
 /**
  * Type checks at runtime: AssertType(value?, types, name?) throws a TypeError if value has none of
@@ -29,6 +29,10 @@
  * File/Line. The message reads, for example, `count: expected Integer|unset, got String "12".`
  * (without name: `Expected Integer|unset, got String "12".`).
  *
+ * In a compiled script AssertType checks nothing: it is a tool for development. To keep the checks
+ * in the compiled script, set Assert.SkipWhenCompiled := false. Assert.IsType always checks, so a
+ * check that must also run in the compiled script is written with it.
+ *
  * Example:
  *
  * 	SetSize(width, height?) {
@@ -45,7 +49,8 @@
 ; --------------------------------------------------------------------------------------------------
 
 /**
- * Throws a TypeError if value has none of the types.
+ * Throws a TypeError if value has none of the types. In a compiled script it checks nothing, unless
+ * Assert.SkipWhenCompiled is false.
  *
  * @param {Any} value  the value to check; pass a parameter that may be unset as "value?"
  * @param {String} types  the allowed types, separated by | (for example "Integer|String|unset")
@@ -55,6 +60,8 @@
  *     class
  */
 AssertType(value?, types := "", name := "") {
+    If Assert.SkipWhenCompiled && Assert.Compiled
+        Return
     If Assert.IsType(value?, types)
         Return
     Throw Assert.CallerError(TypeError, (name = "" ? "Expected " : name ": expected ") types ", got "
@@ -78,6 +85,16 @@ class Boolean extends Integer {
 
 /** Helpers of AssertType; Assert.IsType can also be used directly. */
 class Assert {
+
+    /**
+     * Does AssertType check nothing in a compiled script? Default true: the checks are a tool for
+     * development. Set it to false at the start of the script to keep them in the compiled script.
+     * Assert.IsType is not affected.
+     */
+    static SkipWhenCompiled := true
+
+    /** Is the script compiled? A_IsCompiled; the tests set it to simulate a compiled script. */
+    static Compiled := A_IsCompiled
 
     /** Class names resolved so far (case does not matter). */
     static classes := Assert.NewClassCache()

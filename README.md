@@ -58,6 +58,15 @@ types. It does not pass `String`, `Number`, `Float` and `Primitive`.
 
 **Without exception:** `Assert.IsType(value?, types)` returns `true` or `false` instead of throwing a `TypeError`.
 
+**Compiled scripts:** `AssertType` is a tool for development: in a compiled script it checks nothing. To keep the
+checks there, set `Assert.SkipWhenCompiled := false` at the start of the script. `Assert.IsType` always checks, so a
+check that must also run in the compiled script is written with it:
+
+```autohotkey
+if !Assert.IsType(config, "Map")
+    throw TypeError("config: expected Map")
+```
+
 **Boolean:** the library defines `class Boolean extends Integer`, so that `{Boolean}` in a doc comment names a class.
 There are no instances of it; `AssertType` checks `Boolean` by the value.
 

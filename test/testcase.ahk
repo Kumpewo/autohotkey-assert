@@ -226,4 +226,17 @@ T.Check("Boolean is a class", Type(Boolean), "Class")
 T.Check("Boolean extends Integer", HasBase(Boolean, Integer), true)
 T.Check("Variable declared with Boolean", Assert.IsType(false, "Boolean|String"), true)
 
+T.Group("Compiled script")
+T.Check("Default: skip when compiled", Assert.SkipWhenCompiled, true)
+T.Check("Not compiled while testing", Assert.Compiled, false)
+Assert.Compiled := true
+T.CheckPasses("Compiled: no check", () => AssertType("5", "Integer"))
+T.CheckPasses("Compiled: unknown type not checked", () => AssertType(1, "NoSuchClass"))
+T.Check("Compiled: Assert.IsType still checks", Assert.IsType("5", "Integer"), false)
+Assert.SkipWhenCompiled := false
+T.CheckThrows("Compiled, switch off: checks", () => AssertType("5", "Integer"), TypeError,
+    'Expected Integer, got String "5".')
+Assert.Compiled := false
+Assert.SkipWhenCompiled := true
+
 T.Finish()
