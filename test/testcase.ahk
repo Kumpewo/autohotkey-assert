@@ -233,17 +233,27 @@ T.Check("Callable checked by HasMethod", Assert.IsType(StrLen, "Callable"), true
 T.Check("Callable with other case", Assert.IsType(WithCall(), "callable|String"), true)
 T.Check("No Callable without Call", Assert.IsType(Map(), "Callable"), false)
 
-T.Group("Compiled script")
-T.Check("Default: skip when compiled", Assert.SkipWhenCompiled, true)
+T.Group("Assert.Checks")
+T.Check("Default: when uncompiled", Assert.Checks, "WhenUncompiled")
 T.Check("Not compiled while testing", Assert.Compiled, false)
 Assert.Compiled := true
 T.CheckPasses("Compiled: no check", () => AssertType("5", "Integer"))
 T.CheckPasses("Compiled: unknown type not checked", () => AssertType(1, "NoSuchClass"))
 T.Check("Compiled: Assert.IsType still checks", Assert.IsType("5", "Integer"), false)
-Assert.SkipWhenCompiled := false
-T.CheckThrows("Compiled, switch off: checks", () => AssertType("5", "Integer"), TypeError,
+Assert.Checks := "Always"
+T.CheckThrows("Compiled, Always: checks", () => AssertType("5", "Integer"), TypeError,
     'Expected Integer, got String "5".')
 Assert.Compiled := false
-Assert.SkipWhenCompiled := true
+T.CheckThrows("Uncompiled, Always: checks", () => AssertType("5", "Integer"), TypeError,
+    'Expected Integer, got String "5".')
+Assert.Checks := "never"
+T.CheckPasses("Uncompiled, Never (other case): no check", () => AssertType("5", "Integer"))
+T.Check("Never: Assert.IsType still checks", Assert.IsType("5", "Integer"), false)
+Assert.Checks := "Sometimes"
+T.CheckThrows("Unknown value of Assert.Checks", () => AssertType("5", "Integer"), ValueError,
+    'Assert.Checks is "Sometimes", expected "WhenUncompiled", "Always" or "Never".')
+Assert.Checks := "WhenUncompiled"
+T.CheckThrows("Uncompiled, WhenUncompiled: checks", () => AssertType("5", "Integer"), TypeError,
+    'Expected Integer, got String "5".')
 
 T.Finish()

@@ -58,9 +58,11 @@ types. It does not pass `String`, `Number`, `Float` and `Primitive`.
 
 **Without exception:** `Assert.IsType(value?, types)` returns `true` or `false` instead of throwing a `TypeError`.
 
-**Compiled scripts:** `AssertType` is a tool for development: in a compiled script it checks nothing. To keep the
-checks there, set `Assert.SkipWhenCompiled := false` at the start of the script. `Assert.IsType` always checks, so a
-check that must also run in the compiled script is written with it:
+**Compiled scripts:** `AssertType` is a tool for development: by default it checks only in a script that is not
+compiled (`Assert.Checks := "WhenUncompiled"`). Set `Assert.Checks := "Always"` at the start of the script to keep
+the checks in the compiled script, or `"Never"` to switch them off everywhere; case does not matter, any other value
+throws a `ValueError` at the next `AssertType`. `Assert.IsType` always checks, so a check that must also run in the
+compiled script is written with it:
 
 ```autohotkey
 if !Assert.IsType(config, "Map")

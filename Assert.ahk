@@ -1,5 +1,5 @@
 #Requires AutoHotkey v2.0
-;@SetVersion 0.3.0
+;@SetVersion 0.5.0
 
 /**
  * Type checks at runtime: AssertType(value?, types, name?) throws a TypeError if value has none of
@@ -30,9 +30,10 @@
  * File/Line. The message reads, for example, `count: expected Integer|unset, got String "12".`
  * (without name: `Expected Integer|unset, got String "12".`).
  *
- * In a compiled script AssertType checks nothing: it is a tool for development. To keep the checks
- * in the compiled script, set Assert.SkipWhenCompiled := false. Assert.IsType always checks, so a
- * check that must also run in the compiled script is written with it.
+ * When AssertType checks is set by Assert.Checks at the start of the script: "WhenUncompiled"
+ * (default: only in the script that is not compiled, the checks are a tool for development),
+ * "Always" or "Never". Assert.IsType always checks, so a check that must run in every case is
+ * written with it.
  *
  * Example:
  *
@@ -50,18 +51,18 @@
 ; --------------------------------------------------------------------------------------------------
 
 /**
- * Throws a TypeError if value has none of the types. In a compiled script it checks nothing, unless
- * Assert.SkipWhenCompiled is false.
+ * Throws a TypeError if value has none of the types. Checks only as set by Assert.Checks (default:
+ * only in the script that is not compiled).
  *
  * @param {Any} value  the value to check; pass a parameter that may be unset as "value?"
  * @param {String} types  the allowed types, separated by | (for example "Integer|String|unset")
  * @param {String} name  name of the value (usually the parameter) for the message; empty = no name
  * @throws {TypeError} value has none of the types
  * @throws {ValueError} types is empty, contains an empty or unknown type, or a name that is not a
- *     class
+ *     class; Assert.Checks has an unknown value
  */
 AssertType(value?, types := "", name := "") {
-    If Assert.SkipWhenCompiled && Assert.Compiled
+    If !Assert.IsChecking()
         Return
     If Assert.IsType(value?, types)
         Return
@@ -108,14 +109,33 @@ class Callable {
 class Assert {
 
     /**
-     * Does AssertType check nothing in a compiled script? Default true: the checks are a tool for
-     * development. Set it to false at the start of the script to keep them in the compiled script.
-     * Assert.IsType is not affected.
+     * When does AssertType check? "WhenUncompiled" (default: only in the script that is not
+     * compiled, the checks are a tool for development), "Always" or "Never"; case does not matter.
+     * Set it at the start of the script. Assert.IsType is not affected.
      */
-    static SkipWhenCompiled := true
+    static Checks := "WhenUncompiled" ;@declare-member-type "WhenUncompiled"|"Always"|"Never"
 
     /** Is the script compiled? A_IsCompiled; the tests set it to simulate a compiled script. */
     static Compiled := A_IsCompiled
+
+    /**
+     * Does AssertType check now, according to Assert.Checks?
+     *
+     * @returns {Boolean} true if it checks
+     * @throws {ValueError} Assert.Checks has an unknown value
+     */
+    static IsChecking() {
+        Switch Assert.Checks, "Off" {
+            Case "WhenUncompiled":
+                Return !Assert.Compiled
+            Case "Always":
+                Return true
+            Case "Never":
+                Return false
+        }
+        Throw Assert.CallerError(ValueError, 'Assert.Checks is "' Assert.Checks
+            '", expected "WhenUncompiled", "Always" or "Never".')
+    }
 
     /** Class names resolved so far (case does not matter). */
     static classes := Assert.NewClassCache()
